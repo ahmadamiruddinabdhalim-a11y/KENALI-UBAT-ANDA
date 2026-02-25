@@ -1,0 +1,255 @@
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PROJEK KENALI UBAT ANDA - PHARMAPLAY 2026</title>
+    <style>
+        body { margin: 0; background: #cfd8dc; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: 'Trebuchet MS', sans-serif; }
+        
+        #box_utama { 
+            position: relative; width: 380px; height: 650px; background: #ffffff; 
+            border: 6px solid #004a99; border-radius: 20px; overflow: hidden; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+        }
+
+   
+        #skrin_video {
+            display: none; position: absolute; inset: 0; 
+            background: rgba(0, 0, 0, 0.95); z-index: 300;
+            flex-direction: column; align-items: center; justify-content: center;
+            padding: 20px; 
+        }
+
+        .video_wrapper {
+            position: relative; 
+            width: 85%; 
+            padding-bottom: 151%; 
+            height: 0; 
+            border: 3px solid #ffcc00; 
+            border-radius: 15px; 
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
+        }
+
+        .video_wrapper iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border: none;
+        }
+
+        .tutup_vid { 
+            margin-top: 15px; background: #ff4444; color: white; border: none; 
+            padding: 10px 20px; border-radius: 20px; cursor: pointer; 
+            font-weight: bold; width: 70%; font-size: 13px;
+            box-shadow: 0 4px 0 #b30000;
+        }
+
+        .tutup_vid:active { transform: translateY(2px); box-shadow: none; }
+
+        /* --- GAME STYLES --- */
+        #sudu_kiah { position: absolute; bottom: 50px; width: 110px; height: 25px; background: #ffcc00; border: 3px solid #004a99; border-radius: 15px; left: 135px; z-index: 50; }
+        .kotak_ubat { position: absolute; padding: 10px; background: #fff; border: 2px solid #004a99; border-radius: 8px; font-size: 13px; font-weight: bold; white-space: nowrap; z-index: 40; }
+        #papan_skor { position: absolute; top: 0; width: 100%; height: 60px; background: #004a99; color: white; display: flex; justify-content: space-around; align-items: center; z-index: 100; }
+        #menu_depan { position: absolute; inset: 0; background: #004a99; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; color: white; text-align: center; }
+        .butang_pilihan { padding: 12px; margin: 4px; width: 280px; border-radius: 25px; border: none; font-weight: bold; cursor: pointer; background: #ffcc00; color: #004a99; font-size: 14px; }
+        #senarai_juara { font-size: 13px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 10px; margin: 10px 0; width: 80%; }
+    </style>
+</head>
+<body>
+
+<div id="box_utama">
+    <div id="skrin_video">
+        <h3 style="color: #ffcc00; margin-top: 0; margin-bottom: 20px; font-size: 20px;">PANDUAN HERO FARMASI</h3>
+        <div class="video_wrapper">
+            <iframe id="yt_player" src="https://www.youtube.com/embed/_quVq8_88Y4?rel=0&amp;modestbranding=1&amp;showinfo=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <button class="tutup_vid" onclick="tutupVideo()">FAHAM & MULA GAME</button>
+    </div>
+
+    <div id="papan_skor">
+        <span id="txt_skor">SKOR: 0</span>
+        <span id="txt_nyawa">NYAWA: ❤️❤️❤️</span>
+    </div>
+    
+    <div id="sudu_kiah"></div>
+    
+    <div id="menu_depan">
+        <h2 style="margin:0">MISI KENALI UBAT ANDA</h2>
+        <p style="font-size:12px; color: #ffcc00;">CATCH ME IF YOU CAN</p>
+        
+        <div id="senarai_juara"></div>
+        
+        <button class="butang_pilihan" style="background: #00d2ff; color: #004a99; border: 2px solid white;" onclick="bukaVideo()"> 
+            📺 PANDUAN HERO 
+        </button>
+        
+        <div style="height: 10px;"></div>
+        
+        <button class="butang_pilihan" onclick="mula_game('5B')"> DISIPLIN 5B</button>
+        <button class="butang_pilihan" onclick="mula_game('MAL')">KOD MAL</button>
+        <button class="butang_pilihan" onclick="mula_game('IKLAN')"> IKLAN SAH</button>
+        <button class="butang_pilihan" onclick="mula_game('SIMPAN')"> CARA PENYIMPANAN</button>
+        <button class="butang_pilihan" onclick="mula_game('ADR')">ALAHAN UBAT</button>
+    </div>
+</div>
+
+<script>
+const bekas = document.getElementById('box_utama');
+const sudu = document.getElementById('sudu_kiah');
+const menu = document.getElementById('menu_depan');
+const skrinVideo = document.getElementById('skrin_video');
+const ytPlayer = document.getElementById('yt_player');
+
+let mata = 0, nyawa = 3, tengah_main = false, suduX = 135, modul_skrg = '', audio_kita;
+
+const INFO_UBAT = {
+    "5B": { betul: ["Dos Betul", "Masa Tepat", "Cara Betul", "Ubat Betul", "Pesakit Betul"], salah: ["Share Ubat", "Henti Sendiri", "Sudu Dapur", "Makan Bila Ingat"] },
+    "MAL": { betul: ["MAL12345678X", "Kod T (Herba)", "Hologram Meditag", "Daftar NPRA"], salah: ["No IC Penjual", "Stiker Biasa", "MAL Palsu", "Tiada Hologram"] },
+    "IKLAN": { betul: ["No KKLIU Sah", "Fakta Sains", "Nasihat Doktor"], salah: ["Sembuh 1 Saat", "Lulus Artis", "Jaminan Viral", "Kurus Kilat"] },
+    "SIMPAN": { betul: ["Suhu < 30°C", "Bekas Asal", "Bilik Kering"], salah: ["Dalam Oven", "Atas Dashboard", "Dalam Freezer"] },
+    "ADR": { betul: ["Kad Alahan", "Lapor Farmasi", "Henti Segera"], salah: ["Biarkan Je", "Sapu Air Garam", "Tanya Group WA"] }
+};
+
+function bukaVideo() { skrinVideo.style.display = 'flex'; }
+function tutupVideo() { skrinVideo.style.display = 'none'; let src = ytPlayer.src; ytPlayer.src = src; }
+
+function bunyi(f, d) {
+    if(!audio_kita) {
+        try { audio_kita = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return; }
+    }
+    let osc = audio_kita.createOscillator(); let g = audio_kita.createGain();
+    osc.connect(g); g.connect(audio_kita.destination); osc.frequency.value = f;
+    g.gain.exponentialRampToValueAtTime(0.01, audio_kita.currentTime + d);
+    osc.start(); osc.stop(audio_kita.currentTime + d);
+}
+
+const gerak_sudu = (e) => {
+    let r = bekas.getBoundingClientRect();
+    let x = e.touches ? e.touches[0].clientX : e.clientX;
+    suduX = (x - r.left) - 55; suduX = Math.max(0, Math.min(270, suduX));
+    sudu.style.left = suduX + 'px';
+};
+bekas.addEventListener('mousemove', gerak_sudu);
+bekas.addEventListener('touchmove', (e) => { e.preventDefault(); gerak_sudu(e); }, {passive: false});
+
+function mula_game(m) { modul_skrg = m; mata = 0; nyawa = 5; tengah_main = true; menu.style.display = 'none'; kemaskini_ui(); jatuh_ubat(); }
+
+function jatuh_ubat() {
+    if (!tengah_main) return;
+    const jenis = Math.random() > 0.45;
+    const senarai = INFO_UBAT[modul_skrg];
+    const teks = jenis ? senarai.betul[Math.floor(Math.random()*senarai.betul.length)] : senarai.salah[Math.floor(Math.random()*senarai.salah.length)];
+    const objek = document.createElement('div');
+    objek.className = 'kotak_ubat'; objek.innerText = teks;
+    objek.style.left = Math.random() * 220 + 20 + 'px';
+    if(!jenis) { objek.style.borderColor = '#ff4444'; objek.style.color = '#ff4444'; }
+    bekas.appendChild(objek);
+
+    let pos_y = -50;
+    let laju = 2.0 + (mata * 0.02);
+
+    function proses_jatuh() {
+        if (!tengah_main) { objek.remove(); return; }
+        pos_y += laju; objek.style.top = pos_y + 'px';
+        if (pos_y > 510 && pos_y < 550) {
+            let ubatX = parseInt(objek.style.left);
+            if (ubatX + objek.offsetWidth > suduX && ubatX < suduX + 110) {
+                if (jenis) { mata += 10; bunyi(800, 0.1); } 
+                else { nyawa--; bunyi(200, 0.2); }
+                kemaskini_ui(); objek.remove(); return;
+            }
+        }
+        if (pos_y > 650) { objek.remove(); return; }
+        requestAnimationFrame(proses_jatuh);
+    }
+    requestAnimationFrame(proses_jatuh);
+    setTimeout(jatuh_ubat, 1300 - Math.min(600, mata * 5));
+}
+
+function kemaskini_ui() {
+    document.getElementById('txt_skor').innerText = "SKOR: " + mata;
+    document.getElementById('txt_nyawa').innerText = "NYAWA: " + "❤️".repeat(nyawa);
+    if (nyawa <= 0) {
+        tengah_main = false;
+        setTimeout(() => {
+            let n = prompt("TAMAT! Skor: " + mata + "\nNama Wira Farmasi anda:", "Hero Jasin");
+            simpan_juara(n || "Anon", mata); menu.style.display = 'flex'; pamer_juara();
+        }, 100);
+    }
+}
+
+function simpan_juara(n, s) {
+    let daftar = JSON.parse(localStorage.getItem('juara_kkm') || '[]');
+    daftar.push({nama: n, skor: s});
+    daftar.sort((a,b) => b.skor - a.skor);
+    localStorage.setItem('juara_kkm', JSON.stringify(daftar.slice(0,5)));
+}
+
+function pamer_juara() {
+    let daftar = JSON.parse(localStorage.getItem('juara_kkm') || '[]');
+    let str = "<b>RANKING HERO FARMASI:</b><br>";
+    if(daftar.length === 0) str += "Belum ada rekod...";
+    daftar.forEach((d, i) => { str += `${i+1}. ${d.nama.toUpperCase()} - ${d.skor}<br>`; });
+    document.getElementById('senarai_juara').innerHTML = str;
+}
+window.onload = pamer_juara;
+
+
+// --- BAHAGIAN YANG DIUBAHSUAI ---
+
+function jatuh_ubat() {
+    if (!tengah_main) return;
+    
+    const jenis = Math.random() > 0.45;
+    const senarai = INFO_UBAT[modul_skrg];
+    const teks = jenis ? senarai.betul[Math.floor(Math.random()*senarai.betul.length)] : senarai.salah[Math.floor(Math.random()*senarai.salah.length)];
+    
+    const objek = document.createElement('div');
+    objek.className = 'kotak_ubat'; 
+    objek.innerText = teks;
+    objek.style.left = Math.random() * 220 + 20 + 'px';
+    
+    // SEMUA WARNA SAMA (Biru gelap ikut tema asal)
+    objek.style.borderColor = '#004a99'; 
+    objek.style.color = '#004a99'; 
+    
+    bekas.appendChild(objek);
+
+    let pos_y = -50;
+    
+    // KELAJUAN SLOWKAN A LIL BIT (Asal: 2.5 -> Baru: 1.8)
+    let laju = 1.8 + (mata * 0.03); 
+
+    function proses_jatuh() {
+        if (!tengah_main) { objek.remove(); return; }
+        pos_y += laju; 
+        objek.style.top = pos_y + 'px';
+        
+        if (pos_y > 510 && pos_y < 550) {
+            let ubatX = parseInt(objek.style.left);
+            if (ubatX + objek.offsetWidth > suduX && ubatX < suduX + 110) {
+                if (jenis) { 
+                    mata += 10; 
+                    bunyi(800, 0.1); 
+                } else { 
+                    nyawa--; 
+                    bunyi(200, 0.2); 
+                }
+                kemaskini_ui(); 
+                objek.remove(); 
+                return;
+            }
+        }
+        if (pos_y > 650) { objek.remove(); return; }
+        requestAnimationFrame(proses_jatuh);
+    }
+    
+    requestAnimationFrame(proses_jatuh);
+    
+    // JARAK MASA UBAT MUNCUL DIPANJANGKAN (Lebih tenang)
+    let sela_masa = 1800 - Math.min(800, mata * 5);
+    setTimeout(jatuh_ubat, sela_masa);
+}
+</script>
+</body>
+</html>
